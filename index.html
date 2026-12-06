@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-axis="shielding" data-workspace="inputs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SCR Calculator · Sensor performance benchmarking</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <script defer src="reference-data.js"></script>
+  <script defer src="calculator.js"></script>
+  <script defer src="i18n.js"></script>
+  <script defer src="workbook.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <div class="wordmark"><img class="mark" src="logo.svg" width="32" height="32" alt=""><span>SCR</span></div>
+      <div class="top-tools">
+        <button id="method-button" type="button" class="button plain" data-i18n="method" aria-haspopup="dialog">Method</button>
+        <button id="language" type="button" class="button control" aria-label="切换到中文">中文</button>
+        <button id="theme" type="button" class="button control"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="theme-icon" d="M20 15.1A8.5 8.5 0 0 1 8.9 4 8.5 8.5 0 1 0 20 15.1Z"/></svg><span id="theme-label" data-i18n="dark">Dark</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="overview" aria-labelledby="page-title">
+      <div>
+        <p class="overview-kicker" data-i18n="eyebrow">ELECTROCHEMICAL SENSOR BENCHMARKING</p>
+        <h1 id="page-title" data-i18n="title">SCR Calculator</h1>
+        <p class="overview-copy" data-i18n="intro">Benchmark sensor performance across Shielding, Capacity and Robustness.</p>
+      </div>
+    </section>
+    <div class="view-picker" role="group" aria-label="Workspace view" data-i18n-aria="workspaceView">
+      <button type="button" data-view="inputs" aria-pressed="true" data-i18n="inputs">Sensor parameters</button>
+      <button type="button" data-view="results" aria-pressed="false" data-i18n="results">SCR results</button>
+    </div>
+    <div class="workbench">
+      <section class="settings-panel panel" aria-labelledby="input-title">
+      <div class="toolbar">
+        <div class="section-heading"><span class="section-no" aria-hidden="true">01</span><h2 id="input-title" data-i18n="inputs">Sensor parameters</h2></div>
+        <button type="button" id="load-example" class="button secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20H7zM14 3.5V8h4M10 12h5m-5 4h5"/></svg><span data-i18n="example">Load example</span></button>
+      </div>
+      <div class="axis-picker" data-i18n-aria="axisPicker" role="group" aria-label="Switch axis">
+        <button type="button" class="axis-s" data-switch-axis="shielding" aria-pressed="true"><span aria-hidden="true">S</span><span data-i18n="axis.shielding">Shielding</span></button>
+        <button type="button" class="axis-c" data-switch-axis="capacity" aria-pressed="false"><span aria-hidden="true">C</span><span data-i18n="axis.capacity">Capacity</span></button>
+        <button type="button" class="axis-r" data-switch-axis="robustness" aria-pressed="false"><span aria-hidden="true">R</span><span data-i18n="axis.robustness">Robustness</span></button>
+      </div>
+
+      <form id="sensor-form" novalidate>
+        <div class="axis-grid form-grid">
+          <section class="input-card axis-s" data-axis-panel="shielding" aria-labelledby="shielding-title">
+            <header class="axis-heading"><span class="axis-letter" aria-hidden="true">S</span><h3 id="shielding-title" data-i18n="axis.shielding">Shielding</h3></header>
+            <div class="fields">
+              <div class="field"><label for="descriptor" data-i18n="descriptor">Primary descriptor</label>
+                <select id="descriptor" name="descriptor"><option value="angle" data-i18n="angleDescriptor">Water contact angle</option><option value="direct" data-i18n="directDescriptor">Direct early-fouling metric</option></select>
+              </div>
+              <div class="field" id="angle-field"><label for="angle" data-i18n="angle">Water contact angle (°)</label><input id="angle" name="angle" inputmode="decimal" placeholder="18.45"></div>
+            </div>
+            <p class="field-note" id="shielding-note" hidden></p>
+          </section>
+
+          <section class="input-card axis-c" data-axis-panel="capacity" aria-labelledby="capacity-title">
+            <header class="axis-heading"><span class="axis-letter" aria-hidden="true">C</span><h3 id="capacity-title" data-i18n="axis.capacity">Capacity</h3></header>
+            <div class="fields">
+              <div class="split-fields">
+                <div class="field"><label for="analyte" data-i18n="analyte">Analyte</label><input id="analyte" name="analyte" placeholder="OTC"></div>
+                <div class="field"><label for="mode" data-i18n="mode">Sensing mode</label><input id="mode" name="mode" placeholder="ECL"></div>
+              </div>
+              <div role="group" aria-labelledby="lod-caption" class="measurement">
+                <div class="field"><label for="lod" id="lod-caption" data-i18n="lod">Detection limit (LOD)</label><input id="lod" name="lod" inputmode="decimal" placeholder="0.023"></div>
+                <div class="field"><label for="lodUnit" data-i18n="unit">Unit</label><select id="lodUnit" name="lodUnit" data-i18n-aria="lodUnit" aria-label="LOD unit"><option value="" data-i18n="select">Select</option></select></div>
+              </div>
+              <div role="group" aria-labelledby="upper-caption" class="measurement">
+                <div class="field"><label for="upper" id="upper-caption" data-i18n="upper">Linear range upper limit</label><input id="upper" name="upper" inputmode="decimal" placeholder="100"></div>
+                <div class="field"><label for="upperUnit" data-i18n="unit">Unit</label><select id="upperUnit" name="upperUnit" data-i18n-aria="upperUnit" aria-label="Upper limit unit"><option value="" data-i18n="select">Select</option></select></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="input-card axis-r" data-axis-panel="robustness" aria-labelledby="robustness-title">
+            <header class="axis-heading"><span class="axis-letter" aria-hidden="true">R</span><h3 id="robustness-title" data-i18n="axis.robustness">Robustness</h3></header>
+            <div class="fields">
+              <div role="group" aria-labelledby="duration-caption" class="measurement">
+                <div class="field"><label for="duration" id="duration-caption" data-i18n="duration">Duration</label><input id="duration" name="duration" inputmode="decimal" placeholder="30"></div>
+                <div class="field"><label for="timeUnit" data-i18n="unit">Unit</label><select id="timeUnit" name="timeUnit" data-i18n-aria="durationUnit" aria-label="Duration unit"><option value="" data-i18n="select">Select</option><option value="min" data-i18n="time.min">min</option><option value="h" data-i18n="time.h">h</option><option value="day" data-i18n="time.day">day</option><option value="week" data-i18n="time.week">week</option><option value="month" data-i18n="time.month">month</option><option value="year" data-i18n="time.year">year</option></select></div>
+              </div>
+              <div class="field"><label for="evidence" data-i18n="evidence">Evidence type</label><select id="evidence" name="evidence"><option value="" data-i18n="select">Select</option><option value="challenge" data-i18n="evidence.challenge">Deliberate fouling challenge</option><option value="operation" data-i18n="evidence.operation">Explicit operation endpoint</option></select></div>
+              <div class="field"><label for="medium" data-i18n="medium">Exposure medium class</label><select id="medium" name="medium"><option value="" data-i18n="select">Select</option><option value="1" data-i18n="medium.1">×1 · Low-load buffer / model medium</option><option value="10" data-i18n="medium.10">×10 · Moderately complex synthetic</option><option value="100" data-i18n="medium.100">×100 · Real water / high-load biological</option></select></div>
+            </div>
+          </section>
+        </div>
+        <div class="action-row">
+          <p id="form-status" class="form-status" role="status"></p>
+          <button type="reset" class="button plain" data-i18n="clear">Clear</button>
+          <button type="submit" class="button primary"><span data-i18n="calculate">Calculate SCR</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      </section>
+
+      <section class="results" aria-labelledby="result-title">
+        <div class="visual-panel panel">
+        <div class="toolbar result-toolbar">
+          <div class="section-heading"><span class="section-no" aria-hidden="true">02</span><h2 id="result-title" data-i18n="results">SCR results</h2></div>
+          <button type="button" id="benchmark-note" class="tag" data-i18n="provisional" aria-haspopup="dialog">Provisional benchmark</button>
+        </div>
+        <figure class="chart" aria-labelledby="result-title">
+          <div id="chart-rows" class="chart-rows" aria-live="polite"></div>
+          <div class="chart-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        </figure>
+        </div>
+        <section class="archive-panel panel" aria-labelledby="archive-title">
+          <div class="section-heading"><span class="section-no" aria-hidden="true">03</span><h2 id="archive-title" data-i18n="archive">Records &amp; export</h2></div>
+          <div class="result-actions">
+            <button type="button" id="history-button" class="button secondary" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7m2-5v5l3 2"/></svg><span data-i18n="history">History</span><span id="history-count" class="history-count"></span></button>
+            <button type="button" id="export-current" class="button secondary" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg><span data-i18n="exportExcel">Export Excel</span></button>
+          </div>
+        </section>
+        <noscript><p data-i18n="enableJs">Enable JavaScript in your browser. No internet connection is needed.</p></noscript>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="method-dialog" aria-labelledby="method-title">
+    <header class="dialog-header"><h2 id="method-title" data-i18n="method">Method</h2><form method="dialog"><button class="button secondary" data-i18n="close">Close</button></form></header>
+    <div class="dialog-body">
+      <h3 data-i18n="rawMethod">Raw indices and eligibility</h3>
+      <p data-i18n="method.shielding"></p><p data-i18n="angleNote"></p><p data-i18n="method.capacity"></p><p data-i18n="method.robustness"></p><p data-i18n="robustnessNote"></p>
+      <h3 data-i18n="provisional">Provisional benchmark</h3>
+      <p id="method-reference"></p><p data-i18n="method.percentile"></p><p data-i18n="method.precision"></p>
+    </div>
+  </dialog>
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <header class="dialog-header"><h2 id="detail-title"></h2><form method="dialog"><button class="button secondary" data-i18n="close">Close</button></form></header>
+    <div id="detail-content" class="dialog-body"></div>
+  </dialog>
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <header class="dialog-header"><h2 id="history-title" data-i18n="history">History</h2><form method="dialog"><button class="button secondary" data-i18n="close">Close</button></form></header>
+    <div class="dialog-body history-content">
+      <div class="history-toolbar"><p id="history-note"></p><button id="export-history" class="button secondary" type="button" data-i18n="exportAll" disabled>Export all to Excel</button></div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </dialog>
+</body>
+</html>
